@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>tinoz – Vinted Booster (V2 + V3)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --bg:#0f172a; --card:#0b1220; --text:#e5e7eb; --muted:#94a3b8;
+    --accent:#22e3a1; --accent2:#38bdf8; --border:#1f2937;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter, Arial, sans-serif; color:var(--text);
+    background:radial-gradient(1200px 400px at 10% -10%, #1f2937 0%, #020617 60%);
+    padding:20px;
+  }
+  .container { max-width:1100px; margin:auto; }
+  .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .brand{font-weight:900;font-size:26px;letter-spacing:.5px}
+  .tag{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#04131a; padding:4px 10px; border-radius:999px; font-size:12px; margin-left:8px}
+  .subtitle{color:var(--muted);font-size:12px}
+  .trial { background:rgba(34,227,161,.12); border:1px solid rgba(34,227,161,.35); color:#a7f3d0; padding:10px; border-radius:12px; margin-bottom:12px; }
+  .locked { background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.35); color:#fecaca; padding:12px; border-radius:12px; margin-bottom:12px; text-align:center; }
+  .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; }
+  @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+  label { font-weight:700; }
+  input, select, textarea, button {
+    width:100%; padding:10px; border-radius:12px; border:1px solid var(--border); margin-top:6px;
+    background:#020617; color:var(--text);
+  }
+  textarea { resize:vertical; }
+  button.primary { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#04131a; font-weight:900; border:none; cursor:pointer; }
+  button.copy { background:#020617; color:#e5e7eb; border:1px solid var(--border); cursor:pointer; margin-top:6px; }
+  .box { background:linear-gradient(180deg,#0b1220,#0a1020); border:1px dashed var(--border); padding:12px; border-radius:14px; margin-top:12px; box-shadow:0 12px 30px rgba(2,6,23,.4); }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .badge { display:inline-block; padding:4px 8px; border-radius:999px; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.35); color:#bae6fd; margin:4px 6px 0 0; font-size:12px; }
+  .small { color:var(--muted); font-size:12px; }
+  ul{padding-left:18px}
+  .footer{margin-top:14px;text-align:center;color:#64748b;font-size:12px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="brand">tinoz <span class="tag">Vinted Booster</span></div>
+      <div class="subtitle">Génère des annonces optimisées, calcule ta rentabilité, estime la demande, trouve des niches</div>
+    </div>
+  </div>
+
+  <div id="trialBanner" class="trial"></div>
+  <div id="lockedBox" class="locked" style="display:none;">⛔ Période d’essai terminée. Merci de passer à la version complète.</div>
+
+  <div id="app">
+    <!-- Formulaire annonce -->
+    <div class="grid">
+      <div><label>Type d’article</label><input id="type" value="Sweat" /></div>
+      <div><label>Marque</label><input id="marque" /></div>
+      <div><label>Taille</label><input id="taille" /></div>
+      <div><label>État</label>
+        <select id="etat">
+          <option>Neuf avec étiquette</option>
+          <option>Très bon état</option>
+          <option>Bon état</option>
+          <option>État correct</option>
+        </select>
+      </div>
+      <div><label>Couleur</label><input id="couleur" /></div>
+      <div><label>Coupe</label><input id="coupe" placeholder="Oversize, droite…" /></div>
+    </div>
+    <button class="primary" style="margin-top:12px;" onclick="booster()">Optimiser mon annonce</button>
+
+    <!-- Résultats annonce -->
+    <div class="box">
+      <label>Titre SEO Vinted</label>
+      <textarea id="titre" rows="2"></textarea>
+      <button class="copy" onclick="copier('titre')">Copier le titre</button>
+
+      <label style="margin-top:10px;">Description pro</label>
+      <textarea id="description" rows="7"></textarea>
+      <button class="copy" onclick="copier('description')">Copier la description</button>
+
+      <div><strong>🏷️ Mots-clés suggérés</strong></div>
+      <div id="keywords"></div>
+    </div>
+
+    <div class="box two">
+      <div><strong>💰 Prix intelligent</strong><div id="prix"></div></div>
+      <div><strong>⭐ Score de qualité</strong><div id="score"></div><div id="conseils" class="small"></div></div>
+    </div>
+
+    <div class="box"><strong>✅ Check-list avant publication</strong><ul id="checklist"></ul></div>
+
+    <!-- Audit + rentabilité -->
+    <div class="box two">
+      <div>
+        <h3>🔍 Audit d’annonce existante</h3>
+        <textarea id="auditText" rows="3"></textarea>
+        <button class="primary" onclick="audit()">Analyser</button>
+        <div id="auditResult" class="small"></div>
+      </div>
+      <div>
+        <h3>🧮 Simulateur de rentabilité</h3>
+        <input id="achat" type="number" placeholder="Prix d’achat (€)" />
+        <input id="vente" type="number" placeholder="Prix de vente (€)" />
+        <input id="taxe" type="number" value="12.7" />
+        <button class="primary" onclick="rentabilite()">Calculer</button>
+        <div id="rentResult" class="small"></div>
+      </div>
+    </div>
+
+    <!-- Estimation vente rapide -->
+    <div class="box">
+      <h3>📊 Estimer le potentiel de vente</h3>
+      <div class="two">
+        <div>
+          <label>Catégorie</label>
+          <select id="catSelect">
+            <option value="sweat">Sweat / Hoodie</option>
+            <option value="veste">Veste</option>
+            <option value="jean">Jean</option>
+            <option value="tshirt">T-shirt</option>
+            <option value="pull">Pull</option>
+            <option value="manteau">Manteau</option>
+            <option value="autre">Autre</option>
+          </select>
+          <input id="catLibre" placeholder="Autre catégorie" />
+        </div>
+        <div>
+          <label>Marque (libre)</label>
+          <input id="brandLibre" placeholder="Nike, Lacoste, marque inconnue..." />
+        </div>
+      </div>
+      <button class="primary" onclick="estimer()">Estimer</button>
+      <div id="estimationOut" class="small"></div>
+    </div>
+
+    <!-- Niche Finder -->
+    <div class="box">
+      <h3>🔎 Trouver une niche Vinted rentable</h3>
+      <div class="two">
+        <div><label>Catégorie (libre)</label><input id="nicheCat" placeholder="sweat zippé, cargo..." /></div>
+        <div><label>Marque (libre)</label><input id="nicheBrand" placeholder="Carhartt WIP, Vivienne..." /></div>
+      </div>
+      <div class="two">
+        <div><label>Budget max d’achat (€)</label><input id="nicheBudget" type="number" placeholder="8" /></div>
+        <div>
+          <label>Objectif</label>
+          <select id="nicheGoal">
+            <option value="rapide">⚡ Vente rapide</option>
+            <option value="equilibre">⚖️ Équilibré</option>
+            <option value="marge">💰 Marge élevée</option>
+          </select>
+        </div>
+      </div>
+      <button class="primary" onclick="nicheFinder()">Analyser la niche</button>
+      <button class="copy" onclick="genNiches()">🎲 Générer 3 idées de niches</button>
+      <div id="nicheOut" class="small"></div>
+    </div>
+  </div>
+
+  <div class="footer">© tinoz — Outil indépendant, non affilié à Vinted</div>
+</div>
+
+<script>
+  const TRIAL_DAYS = 7, TRIAL_KEY = "vinted_booster_trial_start";
+  function initTrial(){
+    let start = localStorage.getItem(TRIAL_KEY);
+    if(!start){ start = Date.now(); localStorage.setItem(TRIAL_KEY, start); }
+    const left = Math.max(0, TRIAL_DAYS - Math.floor((Date.now()-Number(start))/(1000*60*60*24)));
+    trialBanner.innerHTML = left>0 ? `⏳ Période d’essai : <strong>${left} jour(s) restant(s)</strong>` : `⛔ Essai terminé`;
+    app.style.pointerEvents = left>0 ? "auto" : "none";
+    app.style.opacity = left>0 ? 1 : .4;
+    lockedBox.style.display = left>0 ? "none" : "block";
+  }
+  initTrial();
+
+  const baseCat={sweat:[25,40],veste:[45,80],jean:[25,45],tshirt:[12,25],pull:[20,40],manteau:[60,110],autre:[20,40]};
+  const premiumBrands=["lacoste","ralph","vivienne","westwood","north face","stone island","carhartt","prada","gucci","dior","moncler"];
+  const mainstreamBrands=["nike","adidas","levi","tommy","puma","reebok","fila","new balance"];
+
+  function booster(){ /* identique à avant */ 
+    const v=id=>document.getElementById(id).value||"";
+    titre.value = `${v("type")} ${v("marque")} ${v("couleur")} – Taille ${v("taille")} – ${v("etat")}`.replace(/\s+/g,' ').trim();
+    description.value = `${v("type")} ${v("marque")} authentique en ${v("etat").toLowerCase()}${v("couleur")?", couleur "+v("couleur").toLowerCase():""}${v("coupe")?", coupe "+v("coupe").toLowerCase():""}.\n\n🔹 Marque : ${v("marque")}\n🔹 Taille : ${v("taille")}\n🔹 État : ${v("etat")}\nEnvoi rapide et soigné.`;
+    const kws=[v("marque"),v("type"),"streetwear","authentique","tendance"].filter(Boolean);
+    keywords.innerHTML = kws.map(k=>`<span class="badge">${k}</span>`).join(" ");
+    prix.innerText="Vente rapide conseillée : positionne-toi légèrement sous la moyenne du marché.";
+    let s=60,t=[]; if(v("couleur"))s+=10; else t.push("Ajoute la couleur."); if(v("coupe"))s+=10; else t.push("Précise la coupe."); if(v("marque"))s+=10; if(v("taille"))s+=10;
+    score.innerHTML=`<strong>${s}/100</strong>`; conseils.innerText=t.length?t.join(" "):"Annonce bien optimisée 👌";
+    checklist.innerHTML=["5 photos nettes","Logo + étiquette visibles","Défauts mentionnés","Mesures indiquées","Bonne lumière"].map(i=>`<li>${i}</li>`).join("");
+  }
+
+  function audit(){ const t=(auditText.value||"").toLowerCase(); let s=50, tips=[];
+    if(t.includes("taille")) s+=10; else tips.push("Ajoute la taille.");
+    if(t.includes("état")||t.includes("etat")) s+=10; else tips.push("Précise l’état.");
+    if(t.includes("authentique")) s+=10; else tips.push("Mentionne l’authenticité.");
+    auditResult.innerHTML=`Score ~ ${s}/100 • ${tips.join(" ")||"Bien optimisée 👌"}`;
+  }
+
+  function rentabilite(){ const a=+achat.value||0, v=+vente.value||0, t=+taxe.value||0;
+    rentResult.innerHTML=`Bénéfice net estimé : ${((v-a)*(1-t/100)).toFixed(2)} €`; }
+
+  function estimer(){
+    const cat = catSelect.value==="autre"&&catLibre.value? "autre":catSelect.value;
+    const brand=(brandLibre.value||"").toLowerCase();
+    let [min,max]=baseCat[cat]||[20,40], demand="⚖️ Moyenne", coef=1;
+    if(premiumBrands.some(b=>brand.includes(b))){coef=1.15; demand="🔥 Forte";}
+    else if(mainstreamBrands.some(b=>brand.includes(b))){coef=1.05; demand="🔥 Forte";}
+    min=Math.round(min*coef); max=Math.round(max*coef);
+    const priceFast=Math.round(min+(max-min)*.25), achatMax=Math.round(priceFast*.22);
+    estimationOut.innerHTML=`Demande : <strong>${demand}</strong><br>Revente : <strong>${min}–${max} €</strong><br>Prix rapide : <strong>${priceFast} €</strong><br>Achat max : <strong>< ${achatMax} €</strong>`;
+  }
+
+  function nicheFinder(){
+    const cat=(nicheCat.value||"").toLowerCase(), brand=(nicheBrand.value||"").toLowerCase(), budget=+nicheBudget.value||0, goal=nicheGoal.value;
+    let demand="⚖️ Moyenne", comp="⚔️ Moyenne", min=20, max=40;
+    if(premiumBrands.some(b=>brand.includes(b))){ demand="🔥 Forte"; comp="⚔️ Forte"; min=35; max=80; }
+    if(cat.includes("manteau")||cat.includes("doudoune")){ min+=15; max+=30; }
+    let target = goal==="marge"? Math.round(min+(max-min)*.75) : goal==="equilibre"? Math.round((min+max)/2) : Math.round(min+(max-min)*.3);
+    const achatMax=Math.round(target*.22);
+    const verdict = target>budget*3? "✅ Bonne niche" : target>budget*2? "🧪 À tester" : "❌ Peu rentable avec ce budget";
+    nicheOut.innerHTML=`<strong>${verdict}</strong><br>Demande : ${demand} • Concurrence : ${comp}<br>Revente : ${min}–${max} € • Prix cible : ${target} € • Achat max : < ${achatMax} €`;
+  }
+
+  function genNiches(){
+    const cats=["sweat zippé","hoodie vintage","veste workwear","cargo","pull col rond","doudoune sans manches","jean droit","chemise épaisse"];
+    const brands=["Carhartt WIP","Nike ACG","Ralph Lauren","Lacoste","The North Face","Stone Island","Vivienne Westwood","Tommy Hilfiger","Levi's"];
+    const angles=["logo brodé","vintage","ancienne collection","couleurs neutres","édition limitée"];
+    const pick=a=>a[Math.floor(Math.random()*a.length)];
+    const ideas=new Set(); while(ideas.size<3) ideas.add(`• ${pick(cats)} ${pick(brands)} (${pick(angles)})`);
+    nicheOut.innerHTML=`<strong>💡 3 idées de niches :</strong><br>${[...ideas].join("<br>")}<br><span class="small">Teste avec 1–2 pièces.</span>`;
+  }
+
+  function copier(id){ const el=document.getElementById(id); el.select(); document.execCommand("copy"); alert("Copié !"); }
+</script>
+</body>
+</html>
